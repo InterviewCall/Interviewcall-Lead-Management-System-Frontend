@@ -84,6 +84,7 @@ export function LeadsScreen() {
   const [lifecycle, setLifecycle] = useState<LifecycleCode | "">(() => CONTACT_STAGES.find((s) => s.code === params.get("contact"))?.code ?? "");
   const [ownerId, setOwnerId] = useState(params.get("owner") ?? "");
   const [listId, setListId] = useState(params.get("list") ?? "");
+  const [lostReasonId, setLostReasonId] = useState<number | null>(() => numberFromParam(params.get("lost")));
   const [temperature, setTemperature] = useState<TemperatureCode | "">(() => TEMPS.find((t) => t === params.get("temp")) ?? "");
   const [from, setFrom] = useState(params.get("from") ?? "");
   const [to, setTo] = useState(params.get("to") ?? "");
@@ -107,8 +108,8 @@ export function LeadsScreen() {
   }, [searchInput, search]);
 
   const query = useMemo<LeadQuery>(
-    () => ({ view, search, sourceId, stage, lifecycle, ownerId, listId, temperature, from, to, page, pageSize: PAGE_SIZE }),
-    [view, search, sourceId, stage, lifecycle, ownerId, listId, temperature, from, to, page],
+    () => ({ view, search, sourceId, stage, lifecycle, ownerId, listId, lostReasonId, temperature, from, to, page, pageSize: PAGE_SIZE }),
+    [view, search, sourceId, stage, lifecycle, ownerId, listId, lostReasonId, temperature, from, to, page],
   );
   // The tab, filters and page live in the address, so going into a lead and coming back (or reloading) lands on the same list.
   const listUrl = useMemo(() => {
@@ -120,13 +121,14 @@ export function LeadsScreen() {
     if (lifecycle) out.set("contact", lifecycle);
     if (ownerId) out.set("owner", ownerId);
     if (listId) out.set("list", listId);
+    if (lostReasonId !== null) out.set("lost", String(lostReasonId));
     if (temperature) out.set("temp", temperature);
     if (from) out.set("from", from);
     if (to) out.set("to", to);
     if (page > 1) out.set("page", String(page));
     const text = out.toString();
     return text ? `${pathname}?${text}` : pathname;
-  }, [pathname, view, search, sourceId, stage, lifecycle, ownerId, listId, temperature, from, to, page]);
+  }, [pathname, view, search, sourceId, stage, lifecycle, ownerId, listId, lostReasonId, temperature, from, to, page]);
   const paramsText = params.toString();
   useEffect(() => {
     rememberListUrl(listUrl);
@@ -144,7 +146,7 @@ export function LeadsScreen() {
   const activeSaved = savedViews.data?.find((v) => sameFilters(v.filters, current));
   const canExport = user?.role === "ADMIN" || user?.role === "SALES_MANAGER";
   const dateError = from && to && from > to ? "The end date comes before the start date" : "";
-  const anyFilter = sourceId !== null || stage || lifecycle || ownerId || listId || temperature || searchInput || from || to;
+  const anyFilter = sourceId !== null || stage || lifecycle || ownerId || listId || lostReasonId !== null || temperature || searchInput || from || to;
 
   function apply(v: SavedView) {
     const f = v.filters;
@@ -157,6 +159,7 @@ export function LeadsScreen() {
     setLifecycle(f.lifecycle ?? "");
     setOwnerId(f.ownerId ?? "");
     setListId(f.listId ?? "");
+    setLostReasonId(f.lostReasonId ?? null);
     setFrom(f.from ?? "");
     setTo(f.to ?? "");
     setMoreOpen(Boolean(f.from || f.to));
@@ -301,6 +304,10 @@ export function LeadsScreen() {
           <option value="">List</option>
           {filters.data?.lists.map((l) => <option key={l.id} value={l.id}>{l.name} ({formatNumber(l.members)})</option>)}
         </Select>
+        <Select aria-label="Lost reason" value={lostReasonId ?? ""} onChange={(e) => { setLostReasonId(e.target.value ? Number(e.target.value) : null); resetPage(); }} className="h-9 w-auto min-w-32">
+          <option value="">Lost reason</option>
+          {filters.data?.lostReasons.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+        </Select>
         {canSeeOwners ? (
           <Select aria-label="Owner" value={ownerId} onChange={(e) => { setOwnerId(e.target.value); resetPage(); }} className="h-9 w-auto min-w-32">
             <option value="">Owner</option>
@@ -320,7 +327,7 @@ export function LeadsScreen() {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1, transition: fast }}
               exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.1 } }}
-              onClick={() => { setSourceId(null); setStage(""); setLifecycle(""); setOwnerId(""); setListId(""); setTemperature(""); setSearchInput(""); setSearch(""); setFrom(""); setTo(""); resetPage(); }}
+              onClick={() => { setSourceId(null); setStage(""); setLifecycle(""); setOwnerId(""); setListId(""); setLostReasonId(null); setTemperature(""); setSearchInput(""); setSearch(""); setFrom(""); setTo(""); resetPage(); }}
               className="flex h-9 items-center gap-1.5 rounded-lg px-3 text-body font-medium text-text-2 hover:bg-black/5"
             >
               <Icon name="x" size={14} /> Clear filters

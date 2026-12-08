@@ -50,6 +50,8 @@ export interface LeadQuery {
   /** A staff id, `none` for unassigned, or empty for everyone. */
   ownerId: string;
   listId: string;
+  /** The lost reason's id: only leads whose deal was lost for it. */
+  lostReasonId?: number | null;
   /** Added from / to, as days (YYYY-MM-DD). The last day is included. */
   from?: string;
   to?: string;
@@ -74,7 +76,7 @@ export interface CustomFormField extends CustomFieldDef { value: CustomValue }
 /** The filters a saved view remembers. */
 export type SavedFilters = Partial<{
   view: LeadView; search: string; sourceId: number; temperature: TemperatureCode; stage: StageCode; lifecycle: LifecycleCode;
-  ownerId: string; listId: string; from: string; to: string;
+  ownerId: string; listId: string; lostReasonId: number; from: string; to: string;
 }>;
 export interface SavedView { id: string; name: string; filters: SavedFilters; shared: boolean; mine: boolean; by: string }
 
@@ -82,6 +84,7 @@ export interface LeadFilters {
   sources: Array<{ id: number; name: string; group: string }>;
   lists: Array<{ id: string; name: string; members: number }>;
   owners: Array<{ id: string; name: string }>;
+  lostReasons: Array<{ id: number; name: string }>;
 }
 
 export interface LeadDetail {

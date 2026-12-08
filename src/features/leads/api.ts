@@ -20,6 +20,7 @@ export async function listLeads(q: LeadQuery): Promise<LeadPage> {
   if (q.lifecycle) params.lifecycle = q.lifecycle;
   if (q.ownerId) params.ownerId = q.ownerId;
   if (q.listId) params.listId = q.listId;
+  if (q.lostReasonId) params.lostReasonId = q.lostReasonId;
   if (q.from) params.from = q.from;
   if (q.to) params.to = q.to;
   const { data } = await api.get<LeadPage>("/leads", { params });
@@ -36,6 +37,7 @@ export async function exportLeads(q: LeadQuery): Promise<{ blob: Blob; filename:
   if (q.lifecycle) params.lifecycle = q.lifecycle;
   if (q.ownerId) params.ownerId = q.ownerId;
   if (q.listId) params.listId = q.listId;
+  if (q.lostReasonId) params.lostReasonId = q.lostReasonId;
   if (q.from) params.from = q.from;
   if (q.to) params.to = q.to;
   const res = await api.get<Blob>("/leads/export", { params, responseType: "blob" });

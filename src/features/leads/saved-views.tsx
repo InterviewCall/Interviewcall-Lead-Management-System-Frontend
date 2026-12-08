@@ -14,7 +14,7 @@ import type { LeadQuery, SavedFilters, SavedView } from "./types";
 export const useSavedViews = () => useQuery({ queryKey: savedViewKeys.all, queryFn: listSavedViews, staleTime: 60_000 });
 
 /** The filters of the list as a saved view remembers them: only what is set. */
-export function filtersOf(q: Pick<LeadQuery, "view" | "search" | "sourceId" | "temperature" | "stage" | "lifecycle" | "ownerId" | "listId" | "from" | "to">): SavedFilters {
+export function filtersOf(q: Pick<LeadQuery, "view" | "search" | "sourceId" | "temperature" | "stage" | "lifecycle" | "ownerId" | "listId" | "from" | "to"> & { lostReasonId?: number | null }): SavedFilters {
   const f: SavedFilters = { view: q.view };
   if (q.search.trim()) f.search = q.search.trim();
   if (q.sourceId !== null) f.sourceId = q.sourceId;
@@ -23,6 +23,7 @@ export function filtersOf(q: Pick<LeadQuery, "view" | "search" | "sourceId" | "t
   if (q.lifecycle) f.lifecycle = q.lifecycle;
   if (q.ownerId) f.ownerId = q.ownerId;
   if (q.listId) f.listId = q.listId;
+  if (q.lostReasonId) f.lostReasonId = q.lostReasonId;
   if (q.from) f.from = q.from;
   if (q.to) f.to = q.to;
   return f;
