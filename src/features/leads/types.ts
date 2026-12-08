@@ -5,7 +5,7 @@ export type LifecycleCode =
 export type StageCode =
   | "CALL_1_PENDING" | "CALL_1" | "TEST" | "CALL_2" | "PSYCHOMETRIC_SESSION" | "DECISION_OBJECTION" | "PAYMENT_FINANCING" | "CLOSED_WON";
 export type TemperatureCode = "HOT" | "WARM" | "COLD";
-export type LeadView = "all" | "mine" | "unassigned" | "booked" | "hot" | "due";
+export type LeadView = "all" | "mine" | "unassigned" | "booked" | "hot" | "due" | "lost";
 
 export interface Lead {
   id: string;
@@ -17,6 +17,8 @@ export interface Lead {
   lifecycle: LifecycleCode;
   stage: StageCode | null;
   opportunityStatus: "OPEN" | "WON" | "LOST" | null;
+  /** Why the deal was closed, when it was lost. */
+  lostReason: string | null;
   temperature: TemperatureCode | null;
   score: number;
   owner: { id: string; name: string } | null;

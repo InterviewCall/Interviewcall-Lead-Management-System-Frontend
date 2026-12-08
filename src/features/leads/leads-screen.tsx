@@ -67,6 +67,7 @@ const VIEWS: Array<{ value: LeadView; label: string }> = [
   { value: "booked", label: "Booked calls" },
   { value: "hot", label: "Hot leads" },
   { value: "due", label: "Follow-up due" },
+  { value: "lost", label: "Lost leads" },
 ];
 
 export function LeadsScreen() {
@@ -435,7 +436,7 @@ export function LeadsScreen() {
                           </td>
                           <td className="px-2 text-body whitespace-nowrap text-text-2">{lead.source}</td>
                           <td className="px-2"><LifecycleText code={lead.lifecycle} /></td>
-                          <td className="px-2"><StageMeter code={lead.stage} /></td>
+                          <td className="px-2"><StageMeter code={lead.stage} status={lead.opportunityStatus} lostReason={lead.lostReason} /></td>
                           <td className="px-2"><TempChip code={lead.temperature} /></td>
                           <td className="px-2"><ScoreChip score={lead.score} /></td>
                           <td className="px-2">{lead.owner ? <span className="flex items-center gap-2"><Avatar name={lead.owner.name} size={24} /><span className="truncate text-body text-text">{lead.owner.name}</span></span> : <span className="flex items-center gap-2 text-small font-medium text-warn"><span className="size-6 rounded-full border-[1.5px] border-dashed border-warn/60" />Unassigned</span>}</td>
@@ -468,7 +469,7 @@ export function LeadsScreen() {
                         </span>
                         <TempChip code={lead.temperature} />
                       </span>
-                      <span className="flex flex-wrap items-end gap-x-4 gap-y-2"><StageMeter code={lead.stage} /><NextStepText next={lead.next} /></span>
+                      <span className="flex flex-wrap items-end gap-x-4 gap-y-2"><StageMeter code={lead.stage} status={lead.opportunityStatus} lostReason={lead.lostReason} /><NextStepText next={lead.next} /></span>
                     </Link>
                   </li>
                 ))

@@ -58,20 +58,28 @@ export function LifecycleText({ code }: { code: LifecycleCode }) {
 
 /**
  * How far an opportunity has got: one segment per pipeline stage, filled up to the current one in its colour,
- * with the stage's name. Lost and merged deals are not shown here (the lead has no open opportunity).
+ * with the stage's name. A lost deal keeps the segments where it stopped but is named Lost, with the reason,
+ * so it is not read as a call still to make.
  */
-export function StageMeter({ code }: { code: StageCode | null }) {
+export function StageMeter({ code, status, lostReason }: { code: StageCode | null; status?: Lead["opportunityStatus"]; lostReason?: string | null }) {
   if (!code) return <span className="text-small whitespace-nowrap text-muted">No open deal</span>;
   const index = STAGE_ORDER.indexOf(code);
-  const fill = STAGE_FILL[STAGE[code].tone];
+  const lost = status === "LOST";
+  const fill = lost ? "bg-bad/40" : STAGE_FILL[STAGE[code].tone];
   return (
-    <span className="inline-flex flex-col gap-1.5" title={`${STAGE[code].label}: step ${index + 1} of ${STAGE_ORDER.length}`}>
+    <span className="inline-flex flex-col gap-1.5" title={lost ? `Lost at ${STAGE[code].label}${lostReason ? `: ${lostReason}` : ""}` : `${STAGE[code].label}: step ${index + 1} of ${STAGE_ORDER.length}`}>
       <span className="flex gap-[3px]" aria-hidden>
         {STAGE_ORDER.map((stage, i) => (
           <span key={stage} className={`h-1 w-3 rounded-full ${i <= index ? fill : "bg-border"}`} />
         ))}
       </span>
-      <span className="text-small leading-4 font-medium whitespace-nowrap text-text">{STAGE[code].label}</span>
+      {lost ? (
+        <span className="text-small leading-4 font-medium whitespace-nowrap text-bad">
+          Lost{lostReason ? <span className="font-normal text-text-2"> · {lostReason}</span> : null}
+        </span>
+      ) : (
+        <span className="text-small leading-4 font-medium whitespace-nowrap text-text">{STAGE[code].label}</span>
+      )}
     </span>
   );
 }
